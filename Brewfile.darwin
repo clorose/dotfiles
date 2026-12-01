@@ -11,10 +11,16 @@ cask "font-hack-nerd-font"
 cask "font-pretendard"
 # Terminal emulator that uses platform-native UI and GPU acceleration
 cask "ghostty"
+# Terminal emulator as alternative to Apple's Terminal app
+cask "iterm2"
 # Reverse proxy, secure introspectable tunnels to localhost
 cask "ngrok"
 # Mesh VPN based on WireGuard
 cask "tailscale-app"
+# Command-line interface for Unity
+cask "unity-cli"
+# Management tool for Unity
+cask "unity-hub"
 # OpenJDK distribution from Azul
 cask "zulu@17"
 # OpenJDK distribution from Azul

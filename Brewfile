@@ -26,6 +26,8 @@ brew "fzf"
 brew "gh"
 # Distributed revision control system
 brew "git"
+# Git extension for versioning large files
+brew "git-lfs"
 # Syntax-highlighting pager for git and diff output
 brew "git-delta"
 # Open source programming language to build simple/reliable/efficient software
@@ -64,6 +66,8 @@ brew "syncthing"
 brew "uv"
 # Generator for LS_COLORS with support for multiple color themes
 brew "vivid"
+# Sends magic packets to wake up network-devices
+brew "wakeonlan"
 # Internet file retriever
 brew "wget"
 # Binary diff, differential compression tools
