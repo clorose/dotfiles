@@ -43,8 +43,9 @@ git도 같은 방식으로 `~/.gitconfig.local`(repo 밖)을 `[include]`로 불�
 - `zsh/.aliases/darwin.zsh` — `open`, `diskutil`, `defaults` 등 macOS 명령을 쓰는 alias 모음. macOS에서만 로드
 - `zsh/.aliases/linux.zsh` — Linux 전용 alias. `open`을 `xdg-open` → `explorer.exe`(WSL) → `gio` 순으로 fallback
 - `update` — 두 파일에 같은 이름으로 정의해 OS 상관없이 같은 명령으로 일괄 업데이트
-  - macOS: brew(cask 포함) → `mas` → mise → omz
-  - Linux: apt → brew → mise → omz
+  - macOS: brew(cask 포함) → `mas` → mise → `brew cleanup`
+  - Linux: apt → brew → mise → `brew cleanup`
+  - 끝나면 업그레이드 전후 버전을 비교해 바뀐 것만 `구버전 → 새버전`으로 출력하고 `~/update-log/`에 저장 (최근 10개 유지, 폴더는 자동 생성, `UPDATE_LOG_DIR`로 위치 변경). 공통 로직은 `zsh/.aliases/update.zsh`
 - `Brewfile.darwin` — Linux brew는 cask를 지원하지 않으므로 cask는 전부 여기로
 - `zsh/.zprofile` — brew 위치를 자동 감지해서 `shellenv` 실행 (하드코딩 없음)
 - `zsh/.zshrc` — 플러그인(zsh-autosuggestions, fzf, syntax-highlighting)을 brew 경로가 없으면 배포판 패키지 경로(`/usr/share/...`)에서 로드. ssh-agent가 없는 Linux/WSL에선 자동 기동 후 소켓을 `~/.ssh/agent-env`로 재사용

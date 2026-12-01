@@ -50,13 +50,16 @@ compdef _ejectvol ejectvol
 # ============================
 # 🔄 업데이트
 # ============================
-# @desc: brew(cask 포함) + App Store + mise + omz 일괄 업데이트
-# omz update는 끝나면 셸을 재시작하므로 맨 마지막에 둠
+# @desc: brew(cask 포함) + App Store + mise 일괄 업데이트 후 brew 정리
+# 끝나면 바뀐 버전 목록 출력 + ~/update-log/에 저장 (update.zsh)
 update() {
+    local before=$(_update_snapshot)
     brew update && brew upgrade
     mas upgrade
     mise upgrade
-    omz update
+    # 정리: brew 옛 버전·다운로드 캐시 삭제
+    brew cleanup
+    _update_report "$before"
 }
 
 # ============================
