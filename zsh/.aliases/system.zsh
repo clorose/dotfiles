@@ -32,7 +32,7 @@ alias c="code ."               # VS Code로 열기
 # ============================
 # 🌐 네트워크 / 시스템 정보
 # ============================
-alias ip="curl ifconfig.me"            # 외부 IP
+alias myip="curl ifconfig.me"          # 외부 IP (ip는 Linux iproute2 명령이라 피함)
 alias ports="lsof -PiTCP -sTCP:LISTEN" # 포트 확인
 
 alias cleanup="find . -type f -name '*.DS_Store' -delete"
@@ -41,8 +41,6 @@ alias cleanup="find . -type f -name '*.DS_Store' -delete"
 # 🔍 검색 관련
 # ============================
 alias h="history | grep"
-# ripgrep-all이 있으면 사용
-alias rga="rga --rga-pretty-print"
 
 # ============================
 # 🧩 유용한 함수들
@@ -94,5 +92,8 @@ psg() {
 # @usage: dus (Disk Usage Summary)
 dus() {
     # 에러(권한 등) 숨기고 용량 순으로 정렬해서 출력
-    du -sh * 2>/dev/null | sort -hr
+    # (N): 빈 폴더면 빈 배열 (인자 없이 du를 부르면 "."을 재므로 막음)
+    local -a items=(*(N))
+    (( $#items )) || return 0
+    du -sh -- "${items[@]}" 2>/dev/null | sort -hr
 }

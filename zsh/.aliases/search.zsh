@@ -5,7 +5,8 @@
 # --------------------------------------------
 # ⚙️ Global Excludes & Project Roots
 # --------------------------------------------
-export FD_EXCLUDES=(
+# zsh 배열은 export가 안 되므로 셸 변수로 둠
+FD_EXCLUDES=(
     --exclude Library
     --exclude .git
     --exclude node_modules
@@ -14,9 +15,8 @@ export FD_EXCLUDES=(
     --exclude build
 )
 
-export PROJECT_DIRS=(
-    ~/Develop
-    ~/AI
+PROJECT_DIRS=(
+    ~/20_Dev
 )
 
 export FZF_PREVIEW="bat --color=always --style=numbers --line-range=:200 {} 2>/dev/null || cat {}"
@@ -52,9 +52,9 @@ fzf_open() {
 # --------------------------------------------
 # @desc: 시작 경로에서 디렉토리 선택 후 이동
 # @usage: fzfcd [path]
-# @example: fzfcd ~/Develop
+# @example: fzfcd ~/20_Dev
 fzfcd() {
-    local start_path="${1:-~}"
+    local start_path="${1:-$HOME}"
     local dir
     dir=$(fd . --type d "${FD_EXCLUDES[@]}" "$start_path" \
         | fzf --preview "eza --tree --level=2 --color=always {} 2>/dev/null") || return
@@ -68,7 +68,10 @@ fzfcd() {
 # @usage: fzf_project
 fzf_project() {
     local dir
-    dir=$(fd . --type d --max-depth 2 "${FD_EXCLUDES[@]}" "${PROJECT_DIRS[@]}" \
+    # (N/): 실제로 있는 디렉토리만 / 하나도 없으면 fd가 현재 폴더를 뒤지므로 중단
+    local -a roots=(${^PROJECT_DIRS}(N/))
+    (( $#roots )) || { echo "❌ PROJECT_DIRS 폴더가 하나도 없습니다: ${PROJECT_DIRS[*]}"; return 1; }
+    dir=$(fd . --type d --max-depth 2 "${FD_EXCLUDES[@]}" "${roots[@]}" \
         | fzf --preview "eza --tree --level=2 --color=always {} 2>/dev/null") || return
     cd "$dir" || return
 }
@@ -86,41 +89,3 @@ fzf_recent_dir() {
     cd "$dir" || return
 }
 
-
-# --------------------------------------------
-# 🧹 대용량 폴더 확인
-# --------------------------------------------
-# @desc: Library에서 대용량 폴더 확인
-# @usage: findbig
-findbig() {
-    du -ah ~/Library/Application\ Support ~/Library/Caches 2>/dev/null \
-        | sort -hr \
-        | head -n 20
-}
-
-
-# --------------------------------------------
-# 🗑️ 앱 잔여 파일 검색 (Library 전용)
-# --------------------------------------------
-# @desc: 앱 이름으로 잔여 파일 검색 (~/Library)
-# @usage: findapp <app-name>
-# @example: findapp Chrome
-findapp() {
-    [[ -z "$1" ]] && echo "❗ Usage: findapp <app-name>" && return 1
-    local keyword="$1"
-
-    echo "📁 Application Support:"
-    fd -i "$keyword" ~/Library/Application\ Support 2>/dev/null || echo "  (없음)"
-
-    echo "\n📁 Caches:"
-    fd -i "$keyword" ~/Library/Caches 2>/dev/null || echo "  (없음)"
-
-    echo "\n📁 Preferences:"
-    fd -i "$keyword" ~/Library/Preferences 2>/dev/null || echo "  (없음)"
-
-    echo "\n📁 Containers:"
-    fd -i "$keyword" ~/Library/Containers 2>/dev/null || echo "  (없음)"
-
-    echo "\n📁 Saved Application State:"
-    fd -i "$keyword" ~/Library/Saved\ Application\ State 2>/dev/null || echo "  (없음)"
-}

@@ -31,15 +31,16 @@ portinfo() {
         return 1
     fi
 
-    local pid=$(lsof -ti tcp:"$port")
+    # -sTCP:LISTEN: 포트를 연 서버만 (접속 중인 브라우저 등 제외)
+    local -a pids=(${(f)"$(lsof -ti tcp:"$port" -sTCP:LISTEN)"})
 
-    if [ -z "$pid" ]; then
+    if (( ! $#pids )); then
         echo "⚪ Port $port is free."
         return 0
     fi
 
-    echo "🔍 Port $port is used by PID: $pid"
-    ps -p $pid -o pid,ppid,command
+    echo "🔍 Port $port is used by PID: ${pids[*]}"
+    ps -o pid,ppid,command -p "${(j:,:)pids}"
 }
 
 # --------------------------------------------
@@ -55,26 +56,29 @@ killport() {
         return 1
     fi
 
-    local pid=$(lsof -ti tcp:"$port")
-    
-    if [ -z "$pid" ]; then
+    # -sTCP:LISTEN: 포트를 연 서버만 (접속 중인 브라우저 등은 죽이지 않음)
+    local -a pids=(${(f)"$(lsof -ti tcp:"$port" -sTCP:LISTEN)"})
+
+    if (( ! $#pids )); then
         echo "✨ Port $port is already free."
         return 0
     fi
 
-    echo "$pid" | xargs kill -9 2>/dev/null
-    echo "🔪 Port $port (PID: $pid) cleared."
+    kill -9 "${pids[@]}" && echo "🔪 Port $port (PID: ${pids[*]}) cleared."
 }
 
 # @desc: 자주 쓰는 개발 포트 일괄 종료 (사용 중인 것만 처리)
 # @usage: killports
 killports() {
     # 5173(Vite), 4173(Preview) 포함
-    for p in 3000 5000 8000 5173 4173; do
-        local pid=$(lsof -ti tcp:"$p")
-        if [ -n "$pid" ]; then
-            kill -9 $pid 2>/dev/null
-            echo "🔪 Port $p (PID: $pid) killed."
+    # 5000은 macOS AirPlay 수신(ControlCenter)이 쓰므로 제외 → 필요하면 killport 5000
+    local p
+    local -a pids
+    for p in 3000 8000 5173 4173; do
+        pids=(${(f)"$(lsof -ti tcp:"$p" -sTCP:LISTEN)"})
+        # if로 감싸야 마지막 포트가 비어 있어도 종료 코드가 1이 되지 않음
+        if (( $#pids )); then
+            kill -9 "${pids[@]}" && echo "🔪 Port $p (PID: ${pids[*]}) killed."
         fi
     done
 }

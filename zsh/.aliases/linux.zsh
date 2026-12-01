@@ -6,18 +6,24 @@
 # 📂 파일 관리자
 # ============================
 # macOS의 open 명령과 같은 사용법 제공
-if command -v xdg-open >/dev/null 2>&1; then
-    alias open="xdg-open"
-elif command -v explorer.exe >/dev/null 2>&1; then
-    alias open="explorer.exe"
-elif command -v gio >/dev/null 2>&1; then
-    alias open="gio open"
+# alias 대신 함수: 실행 시점에 찾으므로 먼저 로드된 파일의 함수(debate-ui 등)에서도 동작
+if   (( $+commands[xdg-open] ));     then _open_cmd=(xdg-open)
+elif (( $+commands[explorer.exe] )); then _open_cmd=(explorer.exe)
+elif (( $+commands[gio] ));          then _open_cmd=(gio open)
+fi
+
+# 예전 설정의 open alias가 남은 셸에서 reload해도 함수 정의가 깨지지 않게
+unalias open 2>/dev/null
+
+if (( $#_open_cmd )); then
+    # 하드웨어(손가락) 결함으로 발생하는 Human Error 방지용 Error Boundary (`open ,` → `open .`)
+    open() {
+        [[ "$1" == "," ]] && set -- . "${@:2}"
+        "${_open_cmd[@]}" "$@"
+    }
 fi
 
 alias o="open ."
-
-# 하드웨어(손가락) 결함으로 발생하는 Human Error 방지용 Error Boundary
-alias "open ,"="open ."
 
 # ============================
 # 🔄 업데이트

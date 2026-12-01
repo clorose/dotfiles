@@ -27,10 +27,14 @@ dex() {
         return 1
     fi
 
-    docker exec -it "$name" zsh 2>/dev/null \
-    || docker exec -it "$name" bash 2>/dev/null \
-    || docker exec -it "$name" sh \
-    || echo "❌ '$name' 컨테이너에 접근할 수 없습니다. (실행 중인지 확인하세요)"
+    # 쉘을 먼저 고르고 한 번만 접속 (종료 코드 때문에 다른 쉘이 또 열리는 것 방지)
+    local sh
+    sh=$(docker exec "$name" sh -c 'command -v zsh || command -v bash || echo sh' 2>/dev/null) || {
+        echo "❌ '$name' 컨테이너에 접근할 수 없습니다. (실행 중인지 확인하세요)"
+        return 1
+    }
+
+    docker exec -it "$name" "$sh"
 }
 
 # 자동완성 (실행 중인 컨테이너만)
@@ -49,7 +53,8 @@ dkip() {
         echo "❌ 컨테이너 이름을 입력하세요. 예: dkip backend"
         return 1
     fi
-    docker inspect -f '{{.NetworkSettings.IPAddress}}' "$1"
+    # compose 등 사용자 정의 네트워크는 Networks 아래에 IP가 있음
+    docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}} {{end}}' "$1"
 }
 
 ############################################################
@@ -108,14 +113,15 @@ dkclean() {
 # @desc: 모든 컨테이너 삭제 (확인 후 실행)
 # @usage: dkrm-all
 dkrm-all() {
-    local list=$(docker ps -aq)
-    [ -z "$list" ] && echo "컨테이너 없음" && return
+    # zsh는 변수를 단어로 쪼개지 않으므로 줄 단위 배열로 받음
+    local -a list=(${(f)"$(docker ps -aq)"})
+    (( $#list )) || { echo "컨테이너 없음"; return; }
 
     echo "🛑 삭제될 컨테이너:"
     docker ps -a --format " - {{.ID}} {{.Names}}"
 
     read "ans?⚠️ 모든 컨테이너 삭제? (y/N): "
-    [[ "$ans" == "y" ]] && docker rm -f $list
+    [[ "$ans" == "y" ]] && docker rm -f "${list[@]}"
 }
 
 ############################################################
@@ -124,12 +130,12 @@ dkrm-all() {
 # @desc: 모든 이미지 삭제 (확인 후 실행)
 # @usage: dkrmi-all
 dkrmi-all() {
-    local list=$(docker images -q)
-    [ -z "$list" ] && echo "이미지 없음" && return
+    local -a list=(${(f)"$(docker images -q)"})
+    (( $#list )) || { echo "이미지 없음"; return; }
 
     echo "🛑 삭제될 이미지:"
     docker images --format " - {{.Repository}}:{{.Tag}} ({{.ID}})"
 
     read "ans?⚠️ 모든 이미지 삭제? (y/N): "
-    [[ "$ans" == "y" ]] && docker rmi -f $list
+    [[ "$ans" == "y" ]] && docker rmi -f "${list[@]}"
 }

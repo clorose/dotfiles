@@ -66,4 +66,45 @@ update() {
 # 🎸 Guitar (기타)
 # ============================
 # 하드웨어(손가락) 결함으로 발생하는 Human Error 방지용 Error Boundary
-alias "open ,"="open ."
+# alias는 첫 단어만 보므로 함수로 감싸서 `open ,` → `open .`
+open() {
+    [[ "$1" == "," ]] && set -- . "${@:2}"
+    command open "$@"
+}
+
+# ============================
+# 🧹 대용량 폴더 확인
+# ============================
+# @desc: Library에서 대용량 폴더 확인
+# @usage: findbig
+findbig() {
+    du -ah ~/Library/Application\ Support ~/Library/Caches 2>/dev/null \
+        | sort -hr \
+        | head -n 20
+}
+
+# ============================
+# 🗑️ 앱 잔여 파일 검색 (Library 전용)
+# ============================
+# @desc: 앱 이름으로 잔여 파일 검색 (~/Library)
+# @usage: findapp <app-name>
+# @example: findapp Chrome
+findapp() {
+    [[ -z "$1" ]] && echo "❗ Usage: findapp <app-name>" && return 1
+    local keyword="$1"
+
+    echo "📁 Application Support:"
+    fd -i "$keyword" ~/Library/Application\ Support 2>/dev/null || echo "  (없음)"
+
+    echo "\n📁 Caches:"
+    fd -i "$keyword" ~/Library/Caches 2>/dev/null || echo "  (없음)"
+
+    echo "\n📁 Preferences:"
+    fd -i "$keyword" ~/Library/Preferences 2>/dev/null || echo "  (없음)"
+
+    echo "\n📁 Containers:"
+    fd -i "$keyword" ~/Library/Containers 2>/dev/null || echo "  (없음)"
+
+    echo "\n📁 Saved Application State:"
+    fd -i "$keyword" ~/Library/Saved\ Application\ State 2>/dev/null || echo "  (없음)"
+}

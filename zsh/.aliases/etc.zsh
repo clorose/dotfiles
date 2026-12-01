@@ -21,8 +21,8 @@ alias brewdump='brew bundle dump --describe --force --file="$HOME/dotfiles/Brewf
 # 📦 고압축 7z 아카이브 생성 (folder → folder.7z)
 ############################################################
 # @desc: 지정 폴더를 .7z 고압축 파일로 생성 (-mx=9 최고압축)
-# @usage: 7zz <folder>
-7zz() {
+# @usage: 7zh <folder>  (7zz는 공식 7-Zip 바이너리 이름이라 피함)
+7zh() {
     local name="${1%/}"
     echo "📦 Creating $name.7z ..."
     7z a -mx=9 "$name.7z" "$name/" > /dev/null
