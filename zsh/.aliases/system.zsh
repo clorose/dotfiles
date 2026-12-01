@@ -47,6 +47,16 @@ alias rga="rga --rga-pretty-print"
 # ============================
 # 🧩 유용한 함수들
 # ============================
+# @desc: ssh가 끝나면(정상 종료든 끊김이든) 터미널 마우스 좌표 모드를 끈다
+#        원격 tmux 등이 켠 마우스 모드가 남아 좌표 문자가 도배되는 것을 막는다
+# @usage: ssh <host> (평소와 같음)
+ssh() {
+    command ssh "$@"
+    local rc=$?
+    printf '\e[?1000l\e[?1002l\e[?1003l\e[?1006l\e[?1015l'
+    return $rc
+}
+
 # @desc: 폴더 생성 후 바로 이동
 # @usage: mkcd <dirname>
 # @example: mkcd new_project
