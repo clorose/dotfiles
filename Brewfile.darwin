@@ -5,6 +5,8 @@
 brew "mas"
 # Android SDK component
 cask "android-platform-tools"
+# 3D creation suite
+cask "blender"
 # OpenAI's coding agent that runs in your terminal
 cask "codex"
 cask "font-hack-nerd-font"
