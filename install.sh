@@ -157,7 +157,7 @@ install_ohmyzsh() {
 setup_stow() {
     # ghostty는 macOS에서만 (Linux는 터미널이 Windows측이라 불필요)
     local STOW_PKGS=(zsh git mise bat)
-    $IS_MAC && STOW_PKGS+=(ghostty claude)
+    $IS_MAC && STOW_PKGS+=(ghostty claude gemini)
 
     print_step "3" "Stow로 설정 파일 연결 (${STOW_PKGS[*]})"
     

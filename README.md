@@ -21,6 +21,7 @@ repo는 하나, branch도 하나 — OS 차이는 설치 스크립트와 셸 설
 | `bat` | `~/.config/bat/config` | 공통 |
 | `ghostty` | `~/.config/ghostty/config` | macOS만 |
 | `claude` | `~/.claude/CLAUDE.md` (Claude Code 전역 규칙) | macOS만 |
+| `gemini` | `~/.gemini/config/GEMINI.md` (Antigravity 전역 규칙) | macOS만 |
 
 stow 없이 관리되는 것:
 
@@ -132,7 +133,7 @@ ssh -T git@github.com
 
 ```bash
 cd ~/dotfiles
-stow -D zsh git mise bat            # macOS는 ghostty claude도
+stow -D zsh git mise bat            # macOS는 ghostty claude gemini도
 # 백업본 복구: ~/.dotfiles_backup_날짜/ 에서 원위치로
 ```
 
