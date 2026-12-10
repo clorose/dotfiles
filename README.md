@@ -19,7 +19,6 @@ repo는 하나, branch도 하나 — OS 차이는 설치 스크립트와 셸 설
 | `git` | `~/.gitconfig`, `~/.config/git/commit-template.txt`, `~/.config/git/ignore` | 공통 |
 | `mise` | `~/.config/mise/config.toml` | 공통 |
 | `bat` | `~/.config/bat/config` | 공통 |
-| `ghostty` | `~/.config/ghostty/config` | macOS만 |
 | `claude` | `~/.claude/CLAUDE.md` (Claude Code 전역 규칙) | macOS만 |
 | `gemini` | `~/.gemini/config/GEMINI.md` (Antigravity 전역 규칙) | macOS만 |
 
@@ -30,7 +29,6 @@ stow 없이 관리되는 것:
 | `Brewfile` | OS 공통 CLI 패키지 | `brew bundle` |
 | `Brewfile.darwin` | cask 전부 + `mas` (macOS 전용) | macOS에서만 `brew bundle` |
 | `karabiner/` | 키 리맵 설정 스냅샷 | Karabiner 앱이 폴더를 직접 관리해서 symlink 불가. 변경 시 수동 복사 |
-| `Fonts/` | Jetendard (ghostty 폰트, OFL) | `~/Library/Fonts`에 수동 복사 |
 | `alfred/` | Alfred 워크플로우 2개 | Alfred에서 수동 Import |
 
 `zsh/.aliases/local.zsh`는 gitignore 대상 — 머신에만 두는 개인 스크립트 자리입니다.
@@ -133,7 +131,7 @@ ssh -T git@github.com
 
 ```bash
 cd ~/dotfiles
-stow -D zsh git mise bat            # macOS는 ghostty claude gemini도
+stow -D zsh git mise bat            # macOS는 claude gemini도
 # 백업본 복구: ~/.dotfiles_backup_날짜/ 에서 원위치로
 ```
 

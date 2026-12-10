@@ -155,9 +155,9 @@ install_ohmyzsh() {
 # Step 3: Stow로 dotfiles 연결
 ##############################################
 setup_stow() {
-    # ghostty는 macOS에서만 (Linux는 터미널이 Windows측이라 불필요)
+    # claude, gemini는 macOS에서만
     local STOW_PKGS=(zsh git mise bat)
-    $IS_MAC && STOW_PKGS+=(ghostty claude gemini)
+    $IS_MAC && STOW_PKGS+=(claude gemini)
 
     print_step "3" "Stow로 설정 파일 연결 (${STOW_PKGS[*]})"
     
@@ -172,7 +172,6 @@ setup_stow() {
         "$HOME/.gitconfig"
         "$HOME/.config/git/commit-template.txt"
         "$HOME/.config/mise/config.toml"
-        "$HOME/.config/ghostty/config"
     )
     
     echo "충돌 파일 확인 중..."
@@ -214,7 +213,6 @@ setup_stow() {
         echo "  • ~/.zshrc"
         echo "  • ~/.zprofile"
         echo "  • ~/.p10k.zsh"
-        $IS_MAC && echo "  • ~/.config/ghostty/config"
         echo "  • ~/.gitconfig"
         echo "  • ~/.config/git/commit-template.txt"
         echo "  • ~/.config/mise/config.toml"
