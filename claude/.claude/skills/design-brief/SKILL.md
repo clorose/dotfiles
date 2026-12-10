@@ -14,3 +14,12 @@ description: 다른 AI(Antigravity, Gemini, Codex 등)에게 화면·UI 디자�
 - 첫 버전을 거르지 말고 바로 사용자에게 보여 준다.
 
 예시: [그림자 극장](example.md)
+
+## 보내는 법 (제미나이 agy)
+
+- 작업 폴더를 따로 만들어 필요한 파일만 복사해 넣고, 그 폴더에서 돌린다. 원본과 다른 시안은 보이지 않게 한다
+- 파일을 만들게 하면 허락할 명령을 `--settings`로 미리 정한다. 안 정하면 명령이 막혀서 아무것도 못 하고 끝난다
+  `agy -p "$(cat brief.md)" --mode accept-edits --effort high --settings '{"allowNonWorkspaceAccess":false,"permissions":{"allow":["command(cp)","command(ls)","command(cat)","command(grep)","command(head)","command(tail)","command(wc)"]}}' --log-file agy.log > agy.out 2>&1 < /dev/null &`
+- 쓸 수 있는 명령은 명령문에도 적는다 ("쓸 수 있는 터미널 명령은 …뿐이다")
+- 로그에서 `authenticated successfully as` 뒤 계정이 `$AGY_ACCOUNT`(`zsh/.aliases/local.zsh`에 있음)와 같은지 보고, 다르면 바로 멈춘다
+- 묻기만 할 때(코드 읽고 답하기)는 `--mode plan --sandbox`
