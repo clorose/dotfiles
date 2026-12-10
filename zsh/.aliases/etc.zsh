@@ -56,24 +56,24 @@ unzd() { unzip "$1" -d "${1%.*}"; }
 alias dotnet-ildasm='DOTNET_ROLL_FORWARD=LatestMajor ~/.dotnet/tools/dotnet-ildasm'
 
 ############################################################
-# 🗣️ ai-debate: Claude ↔ Codex 토론 (GLM 등 손님 참여 가능)
+# ⚾ dugout: 여러 프로젝트의 코딩 AI를 지켜보고 지시하기 (토론·작업, 웹과 Discord)
 ############################################################
 # 설치 위치 (다른 머신에서 경로가 다르면 덮어쓰기)
-: ${AI_DEBATE_HOME:=$HOME/20_Dev/ai-debate}
+: ${DUGOUT_HOME:=$HOME/20_Dev/dugout}
 
-# @desc: AI 토론방을 만들어 토론 시작, 또는 기존 방에 이어서 말하기 (옵션은 debate --help)
-# @usage: debate "메시지" [--cwd 폴더] [--first codex] [--max-rounds N] [--lang en] | debate --room <방ID> "메시지"
-debate() {
-    [[ -f "$AI_DEBATE_HOME/debate.mjs" ]] || { echo "❌ ai-debate 없음: $AI_DEBATE_HOME"; return 1; }
-    node "$AI_DEBATE_HOME/debate.mjs" "$@"
+# @desc: 대화방을 만들어 토론 시작, 또는 기존 방에 이어서 말하기 (옵션은 dugout --help)
+# @usage: dugout "메시지" [--cwd 폴더] [--first codex] [--max-rounds N] [--lang en] | dugout --room <방ID> "메시지"
+dugout() {
+    [[ -f "$DUGOUT_HOME/debate.mjs" ]] || { echo "❌ dugout 없음: $DUGOUT_HOME"; return 1; }
+    node "$DUGOUT_HOME/debate.mjs" "$@"
 }
 
-# @desc: AI 토론 웹 UI 서버를 켜고 브라우저로 연다 (서버 코드가 바뀌면 알아서 재시작, Ctrl-C로 종료)
-# @usage: debate-ui [--port 4747]
-debate-ui() {
-    [[ -f "$AI_DEBATE_HOME/ui/server.mjs" ]] || { echo "❌ ai-debate 없음: $AI_DEBATE_HOME"; return 1; }
+# @desc: dugout 웹 UI 서버를 켜고 브라우저로 연다 (서버 코드가 바뀌면 알아서 재시작, Ctrl-C로 종료)
+# @usage: dugout-ui [--port 4747]
+dugout-ui() {
+    [[ -f "$DUGOUT_HOME/ui/server.mjs" ]] || { echo "❌ dugout 없음: $DUGOUT_HOME"; return 1; }
     local port=4747
     [[ "$1" == "--port" && -n "$2" ]] && port="$2"
     ( sleep 1 && open "http://localhost:$port" ) &!
-    node --watch "$AI_DEBATE_HOME/ui/server.mjs" --port "$port"
+    node --watch "$DUGOUT_HOME/ui/server.mjs" --port "$port"
 }
