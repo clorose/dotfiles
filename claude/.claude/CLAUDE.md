@@ -33,3 +33,9 @@
 - 맥에 프로그램을 새로 설치하면 dotfiles에도 반영한다(Homebrew는 `Brewfile`/`Brewfile.darwin`, 런타임은 `mise`). 새 설정 파일은 dotfiles로 옮기고 링크한다.
 - dotfiles에는 macOS에서 쓰는 프로그램과 설정만 새로 올린다. 다른 기기에만 있는 것은 올리지 않는다.
 - 커밋은 요청이 있을 때만 한다.
+
+## 꺼 둔 MCP
+
+- 평소엔 등록하지 않는다. 필요하면 있다고만 알리고, 사용자가 켜자고 하면 그 프로젝트에 local로 등록한다.
+- Blender (앱과 애드온 필요): `claude mcp add blender -- blender-mcp`
+- Sculta (AI용 3D 모델링): `claude mcp add sculta -- pnpm --package=sculta-3d dlx sculta-mcp`
