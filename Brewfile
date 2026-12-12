@@ -66,6 +66,8 @@ brew "syncthing"
 brew "uv"
 # Generator for LS_COLORS with support for multiple color themes
 brew "vivid"
+# Terminal multiplexer
+brew "tmux"
 # Sends magic packets to wake up network-devices
 brew "wakeonlan"
 # Internet file retriever
