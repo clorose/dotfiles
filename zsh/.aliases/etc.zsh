@@ -64,16 +64,16 @@ alias dotnet-ildasm='DOTNET_ROLL_FORWARD=LatestMajor ~/.dotnet/tools/dotnet-ilda
 # @desc: 대화방을 만들어 토론 시작, 또는 기존 방에 이어서 말하기 (옵션은 dugout --help)
 # @usage: dugout "메시지" [--cwd 폴더] [--first codex] [--max-rounds N] [--lang en] | dugout --room <방ID> "메시지"
 dugout() {
-    [[ -f "$DUGOUT_HOME/debate.mjs" ]] || { echo "❌ dugout 없음: $DUGOUT_HOME"; return 1; }
-    node "$DUGOUT_HOME/debate.mjs" "$@"
+    [[ -f "${DUGOUT_HOME:-$HOME/20_Dev/dugout}/debate.mjs" ]] || { echo "❌ dugout 없음: ${DUGOUT_HOME:-$HOME/20_Dev/dugout}"; return 1; }
+    node "${DUGOUT_HOME:-$HOME/20_Dev/dugout}/debate.mjs" "$@"
 }
 
 # @desc: dugout 웹 UI 서버를 켜고 브라우저로 연다 (서버 코드가 바뀌면 알아서 재시작, Ctrl-C로 종료)
 # @usage: dugout-ui [--port 4747]
 dugout-ui() {
-    [[ -f "$DUGOUT_HOME/ui/server.mjs" ]] || { echo "❌ dugout 없음: $DUGOUT_HOME"; return 1; }
+    [[ -f "${DUGOUT_HOME:-$HOME/20_Dev/dugout}/ui/server.mjs" ]] || { echo "❌ dugout 없음: ${DUGOUT_HOME:-$HOME/20_Dev/dugout}"; return 1; }
     local port=4747
     [[ "$1" == "--port" && -n "$2" ]] && port="$2"
     ( sleep 1 && open "http://localhost:$port" ) &!
-    node --watch "$DUGOUT_HOME/ui/server.mjs" --port "$port"
+    node --watch "${DUGOUT_HOME:-$HOME/20_Dev/dugout}/ui/server.mjs" --port "$port"
 }
