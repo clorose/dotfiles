@@ -222,6 +222,35 @@ setup_stow() {
 }
 
 ##############################################
+# Claude Code 설정 (macOS)
+# settings.json은 다른 앱도 고쳐 써서 링크하지 않고, 필요한 값만 넣는다
+##############################################
+setup_claude_settings() {
+    $IS_MAC || return 0
+    local SETTINGS="$HOME/.claude/settings.json"
+    local TMP
+    mkdir -p "$HOME/.claude"
+    [[ -s "$SETTINGS" ]] || echo '{}' > "$SETTINGS"
+    TMP="$(mktemp)"
+
+    # 앞에서 도는 명령은 5초가 지나면 백그라운드로 넘긴다 (단위: ms)
+    # 영어 위주 답변을 막는 훅은 없을 때만 등록한다
+    if jq '
+        .env.BASH_DEFAULT_TIMEOUT_MS = "5000"
+        | .env.BASH_MAX_TIMEOUT_MS = "5000"
+        | if any(.hooks.Stop[]?.hooks[]?; (.command // "") | contains("require-korean.py")) then .
+          else .hooks.Stop += [{hooks: [{type: "command", command: "$HOME/.claude/hooks/require-korean.py"}]}]
+          end
+    ' "$SETTINGS" > "$TMP"; then
+        cat "$TMP" > "$SETTINGS"
+        print_success "Claude Code 설정 완료!"
+    else
+        print_warning "Claude Code 설정을 건너뜁니다: $SETTINGS 를 읽을 수 없습니다."
+    fi
+    rm -f "$TMP"
+}
+
+##############################################
 # Step 4: mise 설정
 ##############################################
 setup_mise() {
@@ -474,6 +503,7 @@ EOF
     install_homebrew
     install_ohmyzsh
     setup_stow
+    setup_claude_settings
     setup_mise
     setup_fzf
     check_git_config
