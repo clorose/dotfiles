@@ -77,3 +77,11 @@ dugout-ui() {
     ( sleep 1 && open "http://localhost:$port" ) &!
     node --watch "${DUGOUT_HOME:-$HOME/20_Dev/dugout}/ui/server.mjs" --port "$port"
 }
+
+# @desc: duggle (dugout의 새 이름). 인자 없이 치면 웹 화면을 연다
+# @usage: duggle | duggle claude | duggle "메시지"
+duggle() { dugout "$@"; }
+
+# @desc: duggle 웹 UI 서버를 켜고 브라우저로 연다 (dugout-ui와 같다)
+# @usage: duggle-ui [--port 4747]
+duggle-ui() { dugout-ui "$@"; }
