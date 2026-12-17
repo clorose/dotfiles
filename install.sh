@@ -119,8 +119,8 @@ install_ohmyzsh() {
             RUNZSH=no CHSH=no sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
             print_success "Oh My Zsh 설치 완료!"
         else
-            print_error "Oh My Zsh 설치를 건너뜁니다."
-            return 1
+            print_warning "Oh My Zsh 설치를 건너뜁니다."
+            return 0
         fi
     fi
     
@@ -196,8 +196,8 @@ setup_stow() {
             done
             echo ""
         else
-            print_error "Stow 설정을 건너뜁니다."
-            return 1
+            print_warning "Stow 설정을 건너뜁니다."
+            return 0
         fi
     else
         print_success "충돌하는 파일이 없습니다."
