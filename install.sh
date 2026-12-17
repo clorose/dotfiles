@@ -173,6 +173,14 @@ setup_stow() {
         "$HOME/.config/git/commit-template.txt"
         "$HOME/.config/mise/config.toml"
     )
+    if $IS_MAC; then
+        CONFLICT_FILES+=(
+            "$HOME/.claude/CLAUDE.md"
+            "$HOME/.claude/security.md"
+            "$HOME/.gemini/config/GEMINI.md"
+            "$HOME/.gemini/config/security.md"
+        )
+    fi
     
     echo "충돌 파일 확인 중..."
     for file in "${CONFLICT_FILES[@]}"; do
@@ -216,6 +224,10 @@ setup_stow() {
         echo "  • ~/.gitconfig"
         echo "  • ~/.config/git/commit-template.txt"
         echo "  • ~/.config/mise/config.toml"
+        if $IS_MAC; then
+            echo "  • ~/.claude/ (CLAUDE.md, security.md, hooks/, skills/)"
+            echo "  • ~/.gemini/config/ (GEMINI.md, security.md, skills/)"
+        fi
     else
         print_warning "Stow 설정을 건너뜁니다."
     fi
