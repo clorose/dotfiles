@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# Stop 훅: 마지막 답이 영어 위주거나 핑계 말이 있으면 다시 쓰게 돌려보낸다.
-# 코드 블록·인라인 코드·URL·경로는 빼고 센다. 생각(thinking)은 보지 않는다.
+# Stop 훅: 마지막 답에 금지어가 있으면 다시 쓰게 돌려보낸다. 영어 답은 translate-display.py가 번역한다.
+# 코드 블록·인라인 코드·URL·경로는 빼고 본다. 생각(thinking)은 보지 않는다.
 import json, re, sys
 inp = json.load(sys.stdin)
 if inp.get("stop_hook_active"):
@@ -22,11 +22,6 @@ if not isinstance(text, str):
 t = re.sub(r"```.*?```", " ", text, flags=re.S)
 t = re.sub(r"`[^`]*`", " ", t)
 t = re.sub(r"\S*[/\\]\S*|https?://\S+", " ", t)
-ko = len(re.findall(r"[가-힣]", t))
-en = len(re.findall(r"[A-Za-z]", t))
-if en >= 40 and ko < en * 0.3:
-    print(json.dumps({"decision": "block", "reason": "답을 한국어로 다시 써. 코드·명령·파일 이름만 원문 그대로 둔다."}, ensure_ascii=False))
-    sys.exit(0)
 # 금지어. 인용(따옴표, > 줄)은 빼고 본다.
 EXCUSE = "'{}'는 핑계다. 그 말을 빼고 물은 것에만 짧게 다시 답해라. 이 지적이나 사과는 적지 않는다."
 UNCHECKED = "'{}'라고 하지 말고 지금 확인하고 답해라. 확인할 방법이 없으면 무엇이 막혔는지만 적어라. 확인한 척하지 않는다."

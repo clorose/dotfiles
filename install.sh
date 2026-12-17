@@ -234,13 +234,16 @@ setup_claude_settings() {
     TMP="$(mktemp)"
 
     # 앞에서 도는 명령은 5초가 지나면 백그라운드로 넘긴다 (단위: ms)
-    # 답변 언어는 한국어로 하고, 영어 위주 답변을 막는 훅은 없을 때만 등록한다
+    # 답변 언어는 한국어로 하고, 금지어 훅과 영어 답 번역 훅은 없을 때만 등록한다
     if jq '
         .language = "korean" |
         .env.BASH_DEFAULT_TIMEOUT_MS = "5000"
         | .env.BASH_MAX_TIMEOUT_MS = "5000"
         | if any(.hooks.Stop[]?.hooks[]?; (.command // "") | contains("require-korean.py")) then .
           else .hooks.Stop += [{hooks: [{type: "command", command: "$HOME/.claude/hooks/require-korean.py"}]}]
+          end
+        | if any(.hooks.MessageDisplay[]?.hooks[]?; (.command // "") | contains("translate-display.py")) then .
+          else .hooks.MessageDisplay += [{hooks: [{type: "command", command: "$HOME/.claude/hooks/translate-display.py", timeout: 30}]}]
           end
     ' "$SETTINGS" > "$TMP"; then
         cat "$TMP" > "$SETTINGS"
