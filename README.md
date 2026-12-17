@@ -27,7 +27,7 @@ stow 없이 관리되는 것:
 | 경로 | 내용 | 방식 |
 |---|---|---|
 | `Brewfile` | OS 공통 CLI 패키지 | `brew bundle` |
-| `~/.claude/settings.json` | Claude Code 설정 중 명령 제한 시간과 한국어 훅 | `install.sh`가 값만 넣음 (macOS만) |
+| `~/.claude/settings.json` | Claude Code 설정 중 답변 언어, 명령 제한 시간, 한국어 훅 | `install.sh`가 값만 넣음 (macOS만) |
 | `Brewfile.darwin` | cask 전부 + `mas` (macOS 전용) | macOS에서만 `brew bundle` |
 | `karabiner/` | 키 리맵 설정 스냅샷 | Karabiner 앱이 폴더를 직접 관리해서 symlink 불가. 변경 시 수동 복사 |
 | `alfred/` | Alfred 워크플로우 2개 | Alfred에서 수동 Import |

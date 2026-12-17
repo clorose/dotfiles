@@ -234,8 +234,9 @@ setup_claude_settings() {
     TMP="$(mktemp)"
 
     # 앞에서 도는 명령은 5초가 지나면 백그라운드로 넘긴다 (단위: ms)
-    # 영어 위주 답변을 막는 훅은 없을 때만 등록한다
+    # 답변 언어는 한국어로 하고, 영어 위주 답변을 막는 훅은 없을 때만 등록한다
     if jq '
+        .language = "korean" |
         .env.BASH_DEFAULT_TIMEOUT_MS = "5000"
         | .env.BASH_MAX_TIMEOUT_MS = "5000"
         | if any(.hooks.Stop[]?.hooks[]?; (.command // "") | contains("require-korean.py")) then .
