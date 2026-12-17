@@ -61,3 +61,6 @@
 [hook "gitleaks"]
 	event = pre-commit
 	command = gitleaks git --staged --redact --no-banner -v
+[hook "strip-claude-trailer"]
+	event = commit-msg
+	command = "perl -ni -e 'print unless /^co-authored-by:.*(claude|anthropic)/i || /^\\W*generated with \\[?claude/i'"
