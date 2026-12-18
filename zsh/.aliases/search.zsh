@@ -89,3 +89,22 @@ fzf_recent_dir() {
     cd "$dir" || return
 }
 
+# --------------------------------------------
+# 🔎 빠른 이름·내용 검색 (fd / ripgrep)
+# --------------------------------------------
+# @desc: 파일/폴더 이름 검색 (fd)
+# @usage: search <keyword>
+# @example: search config
+search() {
+    [[ -z "$1" ]] && echo "❗ Usage: search <keyword>" && return 1
+    fd -i "$1"
+}
+
+# @desc: 파일 내용 검색 (ripgrep)
+# @usage: search-in <keyword>
+# @example: search-in "TODO:"
+search-in() {
+    [[ -z "$1" ]] && echo "❗ Usage: search-in <keyword>" && return 1
+    rg --color=always -i "$1" .
+}
+

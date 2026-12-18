@@ -1,6 +1,7 @@
 ###############################
-# <type>: <title>
+# <이모지> <Type>: <제목>
 # 50자 이내 / 마침표 금지
+# 원본(SSoT): ~/dotfiles/zsh/.aliases/commit.zsh
 ###############################
 
 
@@ -18,24 +19,19 @@
 
 
 ###############################
-# Conventional Commit 타입표
-# feat      : 새로운 기능 추가
-# fix       : 버그 수정
-# docs      : 문서 변경
-# style     : 의미 없는 스타일 변경
-# refactor  : 기능은 그대로, 구조 개선
-# perf      : 성능 개선
-# test      : 테스트 코드
-# build     : 빌드/배포 관련
-# ci        : CI/CD 변경
-# config    : 설정 파일 수정
-# chore     : deps 업데이트 등 잡일
-# revert    : 커밋 되돌림
-# db        : DB 스키마/마이그레이션
-# api       : API 스펙 변경
-# logging   : 로깅 개선
-# merge     : 브랜치 병합
-# ui        : UI만 변경 (기능 변화 없음)
-# deps      : 의존성 업데이트
-# hotfix    : 긴급 버그 수정
+# 타입표 (commit.zsh 기준)
+# ✨ Feat     : 새로운 기능 추가
+# 🐛 Fix      : 버그 수정
+# 🚑 Hotfix   : 긴급 버그 수정
+# ♻️ Refactor : 기능은 그대로, 구조 개선
+# ⚡️ Perf     : 성능 개선
+# 🎨 Style    : 포맷·스타일 변경
+# 📝 Docs     : 문서 변경
+# ✅ Test     : 테스트 코드
+# 📦 Build    : 빌드·패키징 관련
+# 👷 CI       : CI/CD 변경
+# 🔧 Config   : 설정 파일 수정
+# 🧹 Chore    : 잡일·의존성 등
+# 🔀 Merge    : 브랜치 병합
+# 🚧 WIP      : 작업 중
 ###############################
