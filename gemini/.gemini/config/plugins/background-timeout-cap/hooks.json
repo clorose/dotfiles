@@ -1,0 +1,16 @@
+{
+  "background-timeout-cap": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./cap-wait.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
