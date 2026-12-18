@@ -88,7 +88,6 @@ function ContextBar({ pct }: { pct: number }) {
           height="100%"
           radius="full"
           background={tone}
-          border={tone}
         />
       )}
     </Box>
