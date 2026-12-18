@@ -1,13 +1,13 @@
 import {
   atom,
   Badge,
+  Box,
   Button,
   Callout,
   Card,
   EmptyState,
   Heading,
   plugin,
-  Progress,
   read,
   RelativeTime,
   Row,
@@ -71,6 +71,30 @@ export function setup(ctx: PanelContext): void {
   void plugin.request('rot.get').then((next) => set(snapshot, next))
 }
 
+function contextTone(pct: number): 'success' | 'warning' | 'danger' {
+  if (pct >= 90) return 'danger'
+  if (pct >= 60) return 'warning'
+  return 'success'
+}
+
+function ContextBar({ pct }: { pct: number }) {
+  const clamped = Math.max(0, Math.min(100, Math.round(pct)))
+  const tone = contextTone(pct)
+  return (
+    <Box width="100%" height={8} radius="full" background="muted" direction="row">
+      {clamped > 0 && (
+        <Box
+          width={`${clamped}%`}
+          height="100%"
+          radius="full"
+          background={tone}
+          border={tone}
+        />
+      )}
+    </Box>
+  )
+}
+
 function SessionCard({ s }: { s: SessionRot }) {
   const { primary, secondary } = splitLabel(s.label)
   const agentName = s.agent === 'claude' ? 'Claude' : 'Gemini'
@@ -120,11 +144,11 @@ function SessionCard({ s }: { s: SessionRot }) {
           </Badge>
         </Row>
 
-        {/* 2단: 컨텍스트 게이지 + 핵심 수치 */}
+        {/* 2단: 컨텍스트 컬러 게이지 + 핵심 수치 */}
         <Stack gap="xs">
-          <Progress label={`Cognitive Rot ${s.score}`} labelHidden value={s.score} />
+          <ContextBar pct={s.contextPct} />
           <Row justify="between" align="center">
-            <Text size="xs" weight="medium">
+            <Text size="xs" weight="medium" tone={s.contextPct >= 60 ? contextTone(s.contextPct) : undefined}>
               컨텍스트 {Math.round(s.contextPct)}%
             </Text>
             <Text muted size="xs">
