@@ -20,7 +20,7 @@ repo는 하나, branch도 하나 — OS 차이는 설치 스크립트와 셸 설
 | `mise` | `~/.config/mise/config.toml` | 공통 |
 | `bat` | `~/.config/bat/config` | 공통 |
 | `claude` | `~/.claude/` 아래 `CLAUDE.md`·`security.md`(전역 규칙), `hooks/`, `skills/` | macOS만 |
-| `gemini` | `~/.gemini/config/` 아래 `GEMINI.md`·`security.md`(Antigravity/`agy` 전역 규칙), `skills/` | macOS만 |
+| `gemini` | `~/.gemini/config/` 아래 `GEMINI.md`·`security.md`(Antigravity/`agy` 전역 규칙), `skills/`, `plugins/` | macOS만 |
 
 stow 없이 관리되는 것:
 

@@ -214,6 +214,7 @@ setup_stow() {
     echo ""
     if ask_yes_no "설정 파일들을 연결하시겠습니까? (${STOW_PKGS[*]})"; then
         echo ""
+        $IS_MAC && mkdir -p "$HOME/.gemini/config/plugins"
         stow -v "${STOW_PKGS[@]}"
         print_success "Stow 설정 완료!"
         echo ""
@@ -226,7 +227,7 @@ setup_stow() {
         echo "  • ~/.config/mise/config.toml"
         if $IS_MAC; then
             echo "  • ~/.claude/ (CLAUDE.md, security.md, hooks/, skills/)"
-            echo "  • ~/.gemini/config/ (GEMINI.md, security.md, skills/)"
+            echo "  • ~/.gemini/config/ (GEMINI.md, security.md, skills/, plugins/)"
         fi
     else
         print_warning "Stow 설정을 건너뜁니다."
