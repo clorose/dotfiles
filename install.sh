@@ -177,6 +177,7 @@ setup_stow() {
         CONFLICT_FILES+=(
             "$HOME/.claude/CLAUDE.md"
             "$HOME/.claude/security.md"
+            "$HOME/.claude/statusline.sh"
             "$HOME/.gemini/config/GEMINI.md"
             "$HOME/.gemini/config/security.md"
         )

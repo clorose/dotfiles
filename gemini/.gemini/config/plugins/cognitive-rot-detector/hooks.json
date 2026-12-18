@@ -1,0 +1,11 @@
+{
+  "cognitive-rot-detector": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python3 ./detect-cognitive-rot.py",
+        "timeout": 5
+      }
+    ]
+  }
+}
