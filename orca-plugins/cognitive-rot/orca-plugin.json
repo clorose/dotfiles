@@ -1,0 +1,59 @@
+{
+  "manifestVersion": 2,
+  "id": "cognitive-rot",
+  "name": "Cognitive Rot",
+  "version": "0.1.0",
+  "description": "Tracks Cognitive Rot score across Claude Code and Antigravity (Gemini) sessions in Orca's status bar and sidebar.",
+  "engines": {
+    "orca": ">=1.4.248"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "cognitive-rot",
+        "title": "Cognitive Rot",
+        "icon": "gauge",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "rot-meter",
+        "text": "rot --",
+        "icon": "gauge",
+        "tone": "neutral",
+        "tooltip": "Cognitive Rot (Claude & Gemini)",
+        "command": "cognitive-rot.refresh"
+      }
+    ],
+    "commands": [
+      {
+        "id": "cognitive-rot.refresh",
+        "title": "Refresh Cognitive Rot"
+      }
+    ],
+    "events": [
+      {
+        "on": "workspace.changed"
+      },
+      {
+        "on": "agent.status.changed"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "agent:read"
+    },
+    {
+      "kind": "storage:own"
+    }
+  ]
+}

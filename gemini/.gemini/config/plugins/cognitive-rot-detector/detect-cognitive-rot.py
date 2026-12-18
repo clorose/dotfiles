@@ -39,6 +39,8 @@ def extract_path(args: dict) -> str:
 
 def analyze_transcript(transcript_path: str, context_limit: int = DEFAULT_CONTEXT_LIMIT) -> dict:
     last_context_tokens = 0
+    prev_context_tokens = 0
+    compactions = 0
     cumulative_tokens = 0
 
     edit_count = 0
@@ -71,6 +73,9 @@ def analyze_transcript(transcript_path: str, context_limit: int = DEFAULT_CONTEX
                 out = int(step.get("output_tokens") or 0)
                 ctx = inp + cache
                 if ctx > 0:
+                    if prev_context_tokens > 80_000 and ctx < prev_context_tokens * 0.6:
+                        compactions += 1
+                    prev_context_tokens = ctx
                     last_context_tokens = ctx
                 cumulative_tokens += inp + out
 
@@ -107,13 +112,15 @@ def analyze_transcript(transcript_path: str, context_limit: int = DEFAULT_CONTEX
                 else:
                     consecutive_errors = 0
 
-    # 1) 컨텍스트 사용률 (0~40점)
+    # 1) 컨텍스트 사용률 (0~40점) + 압축 누적 (1회 +7점, 최대 35점, 둘 합쳐 최대 55점)
     ctx_pct = (last_context_tokens / context_limit) * 100.0 if context_limit > 0 else 0.0
     ctx_score = 0.0
     if ctx_pct > 40.0:
         ctx_score = min((ctx_pct - 40.0) / 60.0, 1.0) * 40.0
+    compact_score = min(compactions * 7.0, 35.0)
+    combined_ctx = min(ctx_score + compact_score, 55.0)
 
-    # 2) 에러 가속 (0~25점)
+    # 2) 에러 가속 + 최근 30회 절대 에러율 (0~25점)
     err_score = 0.0
     recent_err_count = 0
     if len(tool_outcomes) >= WINDOW_SIZE:
@@ -132,6 +139,11 @@ def analyze_transcript(transcript_path: str, context_limit: int = DEFAULT_CONTEX
                 err_score = max(0.0, min(ratio - 1.0, 1.0)) * 25.0
             elif recent_err_count >= 3:
                 err_score = min(recent_err_count / 6.0, 1.0) * 25.0
+    recent_outcomes = tool_outcomes[-30:]
+    if len(recent_outcomes) >= 5:
+        rate = sum(recent_outcomes) / len(recent_outcomes)
+        if rate > 0.15:
+            err_score = max(err_score, min((rate - 0.15) / 0.25, 1.0) * 25.0)
     if consecutive_errors >= 3:
         err_score = max(err_score, min(consecutive_errors / 5.0, 1.0) * 25.0)
 
@@ -147,11 +159,13 @@ def analyze_transcript(transcript_path: str, context_limit: int = DEFAULT_CONTEX
     if max_rereads >= 2:
         reread_score = min((max_rereads - 1.0) / 4.0, 1.0) * 15.0
 
-    total = min(100, round(ctx_score + err_score + eff_score + reread_score))
+    total = min(100, round(combined_ctx + err_score + eff_score + reread_score))
 
     return {
         "score": total,
         "ctx_score": round(ctx_score, 1),
+        "compact_score": round(compact_score, 1),
+        "compactions": compactions,
         "err_score": round(err_score, 1),
         "eff_score": round(eff_score, 1),
         "reread_score": round(reread_score, 1),
@@ -199,6 +213,8 @@ def format_banner(level: int, metrics: dict) -> str:
     lim_k = round(metrics["context_limit"] / 1000)
 
     details = [f"컨텍스트 {ctx_k}K/{lim_k}K ({metrics['context_pct']}%)"]
+    if metrics.get("compactions", 0) > 0:
+        details.append(f"압축 {metrics['compactions']}회")
     if metrics["max_rereads"] >= 2:
         details.append(f"반복 읽기 {metrics['max_rereads']}회({metrics['most_reread_file']})")
     if metrics["consecutive_errors"] >= 3:

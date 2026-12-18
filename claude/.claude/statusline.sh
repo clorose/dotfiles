@@ -83,6 +83,7 @@ def compute_transcript_rot_parts(tp: str):
         pass
 
     cumulative_tokens = 0
+    compactions = 0
     edit_count = 0
     baseline_tpe = None
     tokens_at_last_edit = 0
@@ -100,6 +101,8 @@ def compute_transcript_rot_parts(tp: str):
                     obj = json.loads(line)
                 except json.JSONDecodeError:
                     continue
+                if obj.get('subtype') == 'compact_boundary':
+                    compactions += 1
                 msg = obj.get('message')
                 if not isinstance(msg, dict):
                     continue
@@ -152,6 +155,11 @@ def compute_transcript_rot_parts(tp: str):
                 err_score = max(0.0, min(r_err / b_err - 1.0, 1.0)) * 25.0
             elif r_sum >= 3:
                 err_score = min(r_sum / 6.0, 1.0) * 25.0
+    recent_outcomes = tool_outcomes[-30:]
+    if len(recent_outcomes) >= 5:
+        rate = sum(recent_outcomes) / len(recent_outcomes)
+        if rate > 0.15:
+            err_score = max(err_score, min((rate - 0.15) / 0.25, 1.0) * 25.0)
     if consecutive_errors >= 3:
         err_score = max(err_score, min(consecutive_errors / 5.0, 1.0) * 25.0)
 
@@ -163,7 +171,8 @@ def compute_transcript_rot_parts(tp: str):
     if max_rereads >= 2:
         reread_score = min((max_rereads - 1.0) / 4.0, 1.0) * 15.0
 
-    parts = err_score + eff_score + reread_score
+    compact_score = min(compactions * 7.0, 35.0)
+    parts = {'compact': compact_score, 'other': err_score + eff_score + reread_score}
     try:
         with open(cache_path, 'w', encoding='utf-8') as f:
             json.dump({'sig': sig, 'parts': parts}, f)
@@ -177,7 +186,11 @@ def format_rot(ctx_pct: float, tp: str) -> str:
     extra = compute_transcript_rot_parts(tp)
     if extra is None:
         return ''
-    score = min(100, round(ctx_score + extra))
+    if isinstance(extra, dict):
+        combined_ctx = min(ctx_score + float(extra.get('compact', 0.0)), 55.0)
+        score = min(100, round(combined_ctx + float(extra.get('other', 0.0))))
+    else:
+        score = min(100, round(ctx_score + float(extra)))
     if score >= 80:
         return f" | 🔴 rot {score}"
     if score >= 60:
