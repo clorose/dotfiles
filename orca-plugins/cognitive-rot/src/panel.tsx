@@ -7,6 +7,7 @@ import {
   Card,
   EmptyState,
   Heading,
+  IconButton,
   plugin,
   read,
   RelativeTime,
@@ -94,6 +95,14 @@ function ContextBar({ pct }: { pct: number }) {
   )
 }
 
+async function openSession(s: SessionRot): Promise<void> {
+  await plugin.request('rot.open', {
+    workspacePath: s.workspacePath,
+    sessionId: s.sessionId,
+    agent: s.agent,
+  })
+}
+
 function SessionCard({ s }: { s: SessionRot }) {
   const { primary, secondary } = splitLabel(s.label)
   const agentName = s.agent === 'claude' ? 'Claude' : 'Gemini'
@@ -138,9 +147,18 @@ function SessionCard({ s }: { s: SessionRot }) {
               {agentName} · <RelativeTime at={s.updatedAt} />
             </Text>
           </Stack>
-          <Badge tone={badgeTone(s.level)}>
-            {s.score} · {statusLabel(s.level)}
-          </Badge>
+          <Row gap="xs" align="center">
+            <Badge tone={badgeTone(s.level)}>
+              {s.score} · {statusLabel(s.level)}
+            </Badge>
+            <IconButton
+              icon="open-external"
+              label={`${s.label} 채팅으로 이동`}
+              variant="ghost"
+              size="sm"
+              onPress={() => void openSession(s)}
+            />
+          </Row>
         </Row>
 
         {/* 2단: 컨텍스트 컬러 게이지 + 핵심 수치 */}

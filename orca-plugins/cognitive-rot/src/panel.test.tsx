@@ -10,6 +10,8 @@ test('renders Claude and Gemini session cards', async () => {
     sessions: [
       {
         id: 'claude:1',
+        sessionId: '1',
+        workspacePath: '/Users/gohan/dotfiles',
         agent: 'claude',
         label: 'gohan/dotfiles',
         score: 52,

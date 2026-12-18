@@ -36,6 +36,8 @@ export function formatK(tokens: number): string {
 
 function finalizeScores(input: {
   id: string
+  sessionId: string
+  workspacePath: string | null
   agent: AgentKind
   label: string
   contextTokens: number
@@ -103,6 +105,8 @@ function finalizeScores(input: {
 
   return {
     id: input.id,
+    sessionId: input.sessionId,
+    workspacePath: input.workspacePath,
     agent: input.agent,
     label: input.label,
     score,
@@ -199,8 +203,11 @@ export function parseClaudeTranscript(
     return null
   }
 
+  const sessionId = path.basename(filePath, '.jsonl')
   return finalizeScores({
-    id: `claude:${path.basename(filePath, '.jsonl').slice(0, 8)}`,
+    id: `claude:${sessionId.slice(0, 8)}`,
+    sessionId,
+    workspacePath: sessionCwd || null,
     agent: 'claude',
     label,
     contextTokens: lastCtx,
@@ -307,6 +314,8 @@ export function parseGeminiTranscript(
 
   return finalizeScores({
     id: `gemini:${convId.slice(0, 8)}`,
+    sessionId: convId,
+    workspacePath: worktreeRoot || null,
     agent: 'gemini',
     label,
     contextTokens: lastCtx,

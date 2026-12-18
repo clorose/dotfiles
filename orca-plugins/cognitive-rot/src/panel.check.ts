@@ -10,6 +10,8 @@ const sample: RotSnapshot = {
   sessions: [
     {
       id: 'claude:f79a6cd9',
+      sessionId: 'f79a6cd9',
+      workspacePath: '/Users/gohan/dotfiles',
       agent: 'claude',
       label: 'gohan/dotfiles',
       score: 64,
@@ -30,6 +32,8 @@ const sample: RotSnapshot = {
     },
     {
       id: 'gemini:0df57e0b',
+      sessionId: '0df57e0b',
+      workspacePath: '/Users/gohan/orca/workspaces/dotfiles/langostino',
       agent: 'gemini',
       label: 'dotfiles/langostino',
       score: 12,

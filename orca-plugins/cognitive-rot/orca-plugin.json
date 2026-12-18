@@ -5,7 +5,7 @@
   "version": "0.1.0",
   "description": "Tracks Cognitive Rot score across Claude Code and Antigravity (Gemini) sessions in Orca's status bar and sidebar.",
   "engines": {
-    "orca": ">=1.4.248"
+    "orca": ">=1.4.280"
   },
   "execution": "trusted-worker",
   "pluginApi": 1,
@@ -48,6 +48,9 @@
   "capabilities": [
     {
       "kind": "workspace:read"
+    },
+    {
+      "kind": "workspace:write"
     },
     {
       "kind": "agent:read"
