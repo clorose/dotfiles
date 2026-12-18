@@ -2,7 +2,7 @@
 """PreInvocation 훅: transcript.jsonl에서 인지 저하(Cognitive Rot) 신호를 계산해 사용자에게 인라인 경고를 띄운다.
 
 4가지 신호 합산 (0~100점, claudectl health.rs 기반):
-- 컨텍스트 사용률 (0~40점): 기준 상한(기본 250K 토큰)의 40%→100% 구간 선형 증가
+- 컨텍스트 사용률 (0~40점): 기준 상한(기본 1M 토큰)의 40%→100% 구간 선형 증가
 - 에러 가속 (0~25점): 초반 평균 대비 최근 도구 실패 빈도 증가
 - 토큰 효율 저하 (0~20점): 파일 수정 1회당 소모 토큰 증가
 - 같은 파일 반복 읽기 (0~15점): 수정 없이 같은 파일을 2회 이상 재읽기
@@ -22,7 +22,7 @@ EDIT_TOOLS = {
     "multi_replace_file_content",
 }
 
-DEFAULT_CONTEXT_LIMIT = int(os.environ.get("COGNITIVE_ROT_CONTEXT_LIMIT", "250000"))
+DEFAULT_CONTEXT_LIMIT = int(os.environ.get("COGNITIVE_ROT_CONTEXT_LIMIT", "1000000"))
 WINDOW_SIZE = 10  # 에러 가속 계산용 도구 실행 윈도우 크기
 
 

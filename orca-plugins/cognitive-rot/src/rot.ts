@@ -4,7 +4,7 @@ import path from 'node:path'
 import type { AgentKind, RotLevel, SessionRot } from './protocol'
 
 const CLAUDE_CONTEXT_LIMIT = 400_000
-const GEMINI_CONTEXT_LIMIT = 250_000
+const GEMINI_CONTEXT_LIMIT = 1_000_000
 const WINDOW_SIZE = 10
 const MAX_AGE_MS = 24 * 60 * 60 * 1000
 const MAX_SESSIONS_PER_AGENT = 10
