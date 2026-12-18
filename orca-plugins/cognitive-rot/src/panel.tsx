@@ -2,6 +2,7 @@ import {
   atom,
   Badge,
   Button,
+  Callout,
   Card,
   EmptyState,
   Heading,
@@ -10,6 +11,7 @@ import {
   read,
   RelativeTime,
   Row,
+  Separator,
   set,
   Stack,
   Text,
@@ -27,16 +29,31 @@ function badgeTone(level: RotLevel): 'neutral' | 'warning' | 'danger' | 'success
   return 'success'
 }
 
-function levelText(level: RotLevel): string {
-  if (level === 'critical') return '심각 · 새 세션 권장'
-  if (level === 'warn') return '주의 · /compact 권장'
+function statusLabel(level: RotLevel): string {
+  if (level === 'critical') return '심각'
+  if (level === 'warn') return '주의'
   if (level === 'early') return '초기'
   return '정상'
+}
+
+function actionHint(level: RotLevel): string | null {
+  if (level === 'critical') return '작업 상태를 요약한 뒤 새 세션으로 전환하세요'
+  if (level === 'warn') return '/compact 실행 또는 새 세션 전환을 권장합니다'
+  if (level === 'early') return '작업이 길어지면 /compact를 고려하세요'
+  return null
 }
 
 function formatK(tokens: number): string {
   if (tokens >= 1_000_000) return `${(tokens / 1_000_000).toFixed(2)}M`
   return `${Math.round(tokens / 1000)}K`
+}
+
+function splitLabel(label: string): { primary: string; secondary: string | null } {
+  const idx = label.indexOf('/')
+  if (idx > 0 && idx < label.length - 1) {
+    return { primary: label.slice(0, idx), secondary: label.slice(idx + 1) }
+  }
+  return { primary: label, secondary: null }
 }
 
 async function doRefresh(): Promise<void> {
@@ -55,39 +72,99 @@ export function setup(ctx: PanelContext): void {
 }
 
 function SessionCard({ s }: { s: SessionRot }) {
-  const details: string[] = [
-    `컨텍스트 ${formatK(s.contextTokens)}/${formatK(s.contextLimit)} (${s.contextPct}%)`,
-  ]
-  if (s.compactions > 0) details.push(`압축 ${s.compactions}회`)
-  if (s.maxRereads >= 2) details.push(`반복 읽기 ${s.maxRereads}회(${s.mostRereadFile})`)
-  if (s.consecutiveErrors >= 3) details.push(`연속 에러 ${s.consecutiveErrors}회`)
-  else if (s.errScore > 0) details.push(`에러 +${s.errScore}`)
-  if (s.effScore > 0) details.push(`효율 저하 +${s.effScore}`)
+  const { primary, secondary } = splitLabel(s.label)
+  const agentName = s.agent === 'claude' ? 'Claude' : 'Gemini'
+  const hint = actionHint(s.level)
+
+  const factors: { label: string; value: string; tone?: 'warning' | 'danger' }[] = []
+  if (s.compactions > 0) {
+    factors.push({
+      label: '압축',
+      value: `${s.compactions}회`,
+      tone: s.compactions >= 4 ? 'warning' : undefined,
+    })
+  }
+  if (s.maxRereads >= 2) {
+    const file = s.mostRereadFile ? ` (${s.mostRereadFile})` : ''
+    factors.push({
+      label: '반복 읽기',
+      value: `${s.maxRereads}회${file}`,
+      tone: s.maxRereads >= 4 ? 'warning' : undefined,
+    })
+  }
+  if (s.consecutiveErrors >= 3) {
+    factors.push({ label: '연속 에러', value: `${s.consecutiveErrors}회`, tone: 'danger' })
+  } else if (s.errScore > 0) {
+    factors.push({ label: '에러 가중', value: `+${s.errScore}`, tone: 'warning' })
+  }
+  if (s.effScore > 0) {
+    factors.push({ label: '효율 저하', value: `+${s.effScore}`, tone: 'warning' })
+  }
 
   return (
     <Card>
-      <Stack gap="xs">
-        <Row justify="between">
-          <Row gap="xs">
-            <Badge tone={s.agent === 'claude' ? 'accent' : 'neutral'}>
-              {s.agent === 'claude' ? 'Claude' : 'Gemini'}
-            </Badge>
-            <Text>{s.label}</Text>
+      <Stack gap="sm">
+        {/* 1단: 세션 식별 + 유일한 강조 배지(점수·등급) */}
+        <Row justify="between" align="start" gap="sm">
+          <Stack gap="xs">
+            <Text weight="semibold" truncate>
+              {primary}
+            </Text>
+            <Text muted size="xs" truncate>
+              {secondary ? `${secondary} · ` : ''}
+              {agentName} · <RelativeTime at={s.updatedAt} />
+            </Text>
+          </Stack>
+          <Badge tone={badgeTone(s.level)}>
+            {s.score} · {statusLabel(s.level)}
+          </Badge>
+        </Row>
+
+        {/* 2단: 컨텍스트 게이지 + 핵심 수치 */}
+        <Stack gap="xs">
+          <Progress label={`Cognitive Rot ${s.score}`} labelHidden value={s.score} />
+          <Row justify="between" align="center">
+            <Text size="xs" weight="medium">
+              컨텍스트 {Math.round(s.contextPct)}%
+            </Text>
+            <Text muted size="xs">
+              {formatK(s.contextTokens)} / {formatK(s.contextLimit)}
+            </Text>
           </Row>
-          <Badge tone={badgeTone(s.level)}>rot {s.score}</Badge>
-        </Row>
-        <Progress label={`rot ${s.score}`} value={s.score} />
-        <Text muted size="xs">
-          {details.join(' · ')}
-        </Text>
-        <Row justify="between">
-          <Text muted size="xs">
-            {levelText(s.level)}
+        </Stack>
+
+        {/* 원인 항목 (문제가 있는 항목만 표시) */}
+        {factors.length > 0 && (
+          <>
+            <Separator />
+            <Stack gap="xs">
+              {factors.map((f) => (
+                <Row key={f.label} justify="between" align="center" gap="sm">
+                  <Text muted size="xs">
+                    {f.label}
+                  </Text>
+                  <Text size="xs" weight="medium" tone={f.tone} truncate>
+                    {f.value}
+                  </Text>
+                </Row>
+              ))}
+            </Stack>
+          </>
+        )}
+
+        {/* 3단: 행동 지침 (주의/심각일 때 강조) */}
+        {hint && s.level !== 'early' && (
+          <Callout tone={s.level === 'critical' ? 'danger' : 'warning'} icon="warning">
+            <Text size="xs" weight="medium">
+              {hint}
+            </Text>
+          </Callout>
+        )}
+        {hint && s.level === 'early' && (
+          <Text size="xs" tone="warning">
+            {hint}
           </Text>
-          <Text muted size="xs">
-            <RelativeTime at={s.updatedAt} />
-          </Text>
-        </Row>
+        )}
       </Stack>
     </Card>
   )
@@ -110,30 +187,33 @@ export default function Panel() {
 
   return (
     <Stack gap="md">
-      <Row justify="between">
-        <Row gap="xs">
-          <Heading>Cognitive Rot</Heading>
+      <Row justify="between" align="center">
+        <Row gap="xs" align="center">
+          <Heading level={2}>Cognitive Rot</Heading>
           {snap && <Badge tone={badgeTone(maxLevel)}>max {maxScore}</Badge>}
         </Row>
-        <Button variant="ghost" onPress={doRefresh} disabled={isRefreshing}>
+        <Button size="sm" variant="ghost" onPress={doRefresh} disabled={isRefreshing}>
           {isRefreshing ? '...' : 'Refresh'}
         </Button>
       </Row>
 
-      <Row gap="xs">
+      <Row gap="xs" wrap>
         <Button
+          size="sm"
           variant={currentFilter === 'all' ? undefined : 'ghost'}
           onPress={() => set(filter, 'all')}
         >
           All ({allSessions.length})
         </Button>
         <Button
+          size="sm"
           variant={currentFilter === 'claude' ? undefined : 'ghost'}
           onPress={() => set(filter, 'claude')}
         >
           Claude ({allSessions.filter((s) => s.agent === 'claude').length})
         </Button>
         <Button
+          size="sm"
           variant={currentFilter === 'gemini' ? undefined : 'ghost'}
           onPress={() => set(filter, 'gemini')}
         >
