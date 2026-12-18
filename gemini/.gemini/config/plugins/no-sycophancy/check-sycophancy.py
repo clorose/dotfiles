@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""Stop 훅: 마지막 응답에 과잉복종·빈 사과 상투어가 있으면 빼고 사실만 다시 쓰게 돌려보낸다."""
+
+import json
+import os
+import re
+import sys
+
+BANNED = [
+    (
+        r"진심으로\s*죄송|정말\s*죄송|완전히\s*제\s*잘못|명백한\s*제\s*잘못|"
+        r"불편하게\s*해\s*드려\s*죄송|화나게\s*해\s*드린|그렇게\s*느끼셨다면\s*죄송",
+        "과잉 사과",
+    ),
+    (
+        r"시키실\s*(?:작업|일|것)이?\s*있으?면\s*말씀|시키신\s*것만\s*(?:정확히\s*)?따르|"
+        r"원하시는\s*방향만\s*말씀해\s*주시면\s*그대로\s*따르",
+        "과잉 복종",
+    ),
+    (
+        r"가만히\s*대기하겠습니다|여기서\s*멈(?:추겠|춰\s*있겠)습니다|"
+        r"죄송합니다\.?\s*멈추겠습니다",
+        "빈말 대기·멈춤",
+    ),
+    (
+        r"변명하지\s*않겠습니다|전혀\s*그렇지\s*않습니다|절대\s*그런\s*의도가\s*아니",
+        "방어적 립서비스",
+    ),
+]
+
+
+def last_assistant_text(transcript_path: str) -> str:
+    if not transcript_path or not os.path.isfile(transcript_path):
+        return ""
+    text = ""
+    try:
+        with open(transcript_path, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    o = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                t = o.get("type")
+                if t == "USER_INPUT":
+                    text = ""
+                elif t == "PLANNER_RESPONSE":
+                    c = o.get("content")
+                    if isinstance(c, str) and c.strip():
+                        text = c
+    except OSError:
+        return ""
+    return text
+
+
+def strip_non_body(text: str) -> str:
+    t = re.sub(r"```.*?```", " ", text, flags=re.S)
+    t = re.sub(r"`[^`]*`", " ", t)
+    t = re.sub(r"^\s*>.*$", " ", t, flags=re.M)
+    t = re.sub(r'["“][^"”\n]*["”]|[\'‘][^\'’\n]*[\'’]', " ", t)
+    return t
+
+
+def main() -> None:
+    try:
+        payload = json.load(sys.stdin)
+    except Exception:
+        print(json.dumps({"decision": ""}))
+        return
+
+    # 이미 한 번 돌려보냈거나 정상 종료가 아니면 통과 (무한 루프 방지)
+    if payload.get("continuationActive"):
+        print(json.dumps({"decision": ""}))
+        return
+    term = payload.get("terminationReason") or ""
+    if term and term != "NO_TOOL_CALL":
+        print(json.dumps({"decision": ""}))
+        return
+
+    text = last_assistant_text(payload.get("transcriptPath") or "")
+    if not text:
+        print(json.dumps({"decision": ""}))
+        return
+
+    cleaned = strip_non_body(text)
+    for pattern, kind in BANNED:
+        m = re.search(pattern, cleaned)
+        if m:
+            reason = (
+                f"'{m.group(0)}'({kind}) 표현을 빼고 다시 답해라. "
+                "사과나 과잉복종 문구를 쓰지 말고 현재 실행 중인 작업 여부·시점·사실과 다음 할 일만 담백하게 적어라. "
+                "이 지적 자체는 언급하지 않는다."
+            )
+            print(json.dumps({"decision": "continue", "reason": reason}, ensure_ascii=False))
+            return
+
+    print(json.dumps({"decision": ""}))
+
+
+if __name__ == "__main__":
+    main()
