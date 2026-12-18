@@ -58,6 +58,7 @@
 - 맥에 프로그램을 새로 설치하면 dotfiles에도 반영한다(Homebrew는 `Brewfile`/`Brewfile.darwin`, 런타임은 `mise`). 새 설정 파일은 dotfiles로 옮기고 링크한다.
 - dotfiles에는 macOS에서 쓰는 프로그램과 설정만 새로 올린다. 다른 기기에만 있는 것은 올리지 않는다.
 - 커밋은 요청이 있을 때만 한다.
+- GPU 연산·무거운 학습·Windows 빌드가 필요하면 `ssh win`(Windows/WSL) 환경을 쓸 수 있다.
 
 ## 꺼 둔 MCP
 
