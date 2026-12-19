@@ -1,6 +1,6 @@
 ---
 name: fresh-session-token-diet
-description: Stop burning tokens on long chat history. Turns a finished project into a short GUIDE.md, then makes each new result (video, image, post) in a fresh session that reads only the guide. Optional split - a strong model directs and reviews, a cheaper model does the work. Works with Claude Code, Codex, Antigravity and other agents. 한 세션에 계속 시키지 말고 지침 + 새 세션으로 토큰 다이어트.
+description: 반복 제작 파이프라인(ComfyUI 이미지·영상·포스트 등)을 짧은 GUIDE.md 레시피로 고정해 새 세션에서 결과물을 1건씩 뽑을 때만 사용한다. 일반 소프트웨어 개발 세션 정리·인수인계에는 쓰지 않는다(session-handoff 사용). Turns a finished repeatable generation pipeline into a short GUIDE.md, then makes each new result in a fresh session.
 ---
 
 # Fresh-Session Token Diet
