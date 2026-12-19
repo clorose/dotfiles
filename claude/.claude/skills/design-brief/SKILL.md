@@ -1,6 +1,6 @@
 ---
 name: design-brief
-description: 다른 AI(Antigravity, Gemini, Codex 등)에게 화면·UI 디자인이나 시안을 시킬 명령을 쓸 때 사용한다. Use when writing a prompt that asks another AI to design a screen, UI or mockup.
+description: 다른 AI(Antigravity, Gemini, Codex 등)에게 화면·UI 디자인이나 시안을 시킬 명령을 쓸 때, 또는 직접 화면·UI 시안을 설계·제작할 때 1~6 원칙을 적용하기 위해 사용한다. Use when writing a design prompt for another AI or directly designing a screen, UI, or mockup.
 ---
 
 # 디자인 명령 쓰기
