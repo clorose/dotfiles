@@ -1,25 +1,26 @@
 ---
-name: hydrogen-swarm
-description: 사용자가 /swarm 없이 "스웜으로 해줘", "swarm 써", "하이드로젠 시켜서", "Hydrogen 워커로 나눠서", "네가 지휘해서 병렬 처리해" 등으로 요청할 때 사용한다. 현재 세션(Neon)이 코디네이터가 되어 swarm 도구로 Hydrogen 워커들을 띄우고 지휘한다.
+name: parallel-swarm
+description: 사용자가 /swarm 없이 "스웜으로 해줘", "swarm 써", "병렬로 나눠서", "워커로 나눠서", "헬륨 시켜서", "네가 지휘해서 병렬 처리해" 등으로 요청할 때 사용한다. 현재 세션(코디네이터)이 swarm 도구로 워커들을 띄우고 병렬로 지휘한다.
 ---
 
-# Hydrogen Swarm (Neon 지휘 · Hydrogen 실행)
+# Parallel Swarm (코디네이터 지휘 · 워커 병렬 실행)
 
 이 스킬은 `swarm` 도구 호출을 **명시적으로 지시**한다. 사용자가 `/swarm`을 직접 입력하지 않았더라도, 이 스킬을 읽으면 바로 `swarm` 도구를 호출해 스웜을 시작한다.
 
 ## 1. 역할 분리
 
-- **코디네이터 (나, Neon)**: 작업 분해, 파일 소유권 배정, 워커 지휘, 결과 검토, 사용자 응답만 맡는다. 직접 긴 코드 수정이나 장시간 명령을 실행하지 않는다.
-- **워커 (Hydrogen)**: 조사, 코드 수정, 테스트·빌드 실행을 맡는다.
+- **코디네이터 (현재 세션)**: 작업 분해, 파일 소유권 배정, 워커 지휘, 결과 검토, 사용자 응답만 맡는다. 직접 긴 코드 수정이나 장시간 명령을 실행하지 않는다.
+- **워커 (기본 Helium)**: 조사, 코드 수정, 테스트·빌드 실행을 맡는다.
 
 ## 2. 스웜 시작 절차
 
 1. 작업 제목 설정:
    `swarm{action: "title", title: "<짧은 작업 제목>"}`
 2. 독립적인 단위로 작업을 쪼개 워커 추가 (서로 같은 파일을 동시에 수정하지 않게 소유권 명시):
-   - 기본 워커 모델: `gemini-4-hydrogen-medium`
-   - 단순 탐색·반복 작업: `gemini-4-hydrogen-low`
-   - 복잡한 구현·디버깅: `gemini-4-hydrogen-high`
+   - 기본 워커 모델: `gemini-helium-medium`
+   - 단순 탐색·반복 작업: `gemini-helium-low`
+   - 복잡한 구현·디버깅: `gemini-helium-high`
+   - 사용자가 다른 모델(Neon, Carbon 등)을 지정하면 그 모델을 따른다.
    - **동시에 코드를 수정하는 워커**는 `workspace: "share"`로 격리, 읽기/검증 워커는 기본 `inherit` 사용
    - 워커는 현재 대화 맥락을 전혀 모르므로 `brief`에 **담당 파일·목표·완료 기준·금지 사항**을 빠짐없이 적는다.
 
@@ -27,7 +28,7 @@ description: 사용자가 /swarm 없이 "스웜으로 해줘", "swarm 써", "하
 swarm{
   action: "add",
   name: "<역할명>",
-  model: "gemini-4-hydrogen-medium",
+  model: "gemini-helium-medium",
   workspace: "share",
   brief: "담당 범위: ... / 완료 기준: ... / 완료 후 결과 요약과 변경 내용을 보고해라."
 }

@@ -27,7 +27,9 @@ description: 다른 AI(Antigravity, Gemini, Codex 등)에게 화면·UI 디자�
 - 보내기 전에 명령 전문을 사용자에게 보여 주고, 승인을 받은 뒤에 보낸다. 승인 없이 보내지 않는다
 - 작업 폴더를 따로 만들어 필요한 파일만 복사해 넣고, 그 폴더에서 돌린다. 원본과 다른 시안은 보이지 않게 한다
 - 파일을 만들게 하면 허락할 명령을 `--settings`로 미리 정한다. 안 정하면 명령이 막혀서 아무것도 못 하고 끝난다
-  `agy -p "$(cat brief.md)" --mode accept-edits --effort high --settings '{"allowNonWorkspaceAccess":false,"permissions":{"allow":["command(cp)","command(ls)","command(cat)","command(find)","command(grep)","command(sed)","command(head)","command(tail)","command(wc)"]}}' --log-file agy.log > agy.out 2>&1 < /dev/null &`
+  `agy -p "$(cat brief.md)" --mode accept-edits --model gemini-helium-medium --effort medium --settings '{"allowNonWorkspaceAccess":false,"permissions":{"allow":["write_file(*)","command(cp)","command(ls)","command(cat)","command(find)","command(grep)","command(sed)","command(head)","command(tail)","command(wc)"]}}' --log-file agy.log > agy.out 2>&1 < /dev/null &`
+- 모델은 늘 `gemini-helium-medium`(effort medium)을 쓴다. 사용량을 아끼기 위해서다. 사용자가 바꾸라고 할 때만 바꾼다
+- 파일 쓰기는 `write_file(*)`로 허락한다. 빠지면 파일을 하나도 못 만든다
 - 타입체크·포맷 검사를 시킬 거면 그 명령(`command(tsc)`, `command(prettier)` 등)도 허락 목록에 넣는다. 목록에 없는 명령을 쓰려다 막히면 거기서 끝난다
 - 쓸 수 있는 명령은 명령문에도 적는다 ("쓸 수 있는 터미널 명령은 …뿐이다")
 - 고칠 게 생기면 새로 돌리지 말고 그 대화를 이어서 시킨다. `--conversation <ID>`(ID는 `agy conversations list`), 가장 최근 대화면 `--continue`. 이전 맥락을 그대로 갖고 고친다
