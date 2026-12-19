@@ -50,6 +50,7 @@
 - 기본은 pnpm이다. 명령을 안내하거나 문서에 적을 때, 직접 실행할 때 모두 `npm`·`npx` 대신 `pnpm`·`pnpm dlx`를 쓴다.
 - 새 프로젝트는 `package.json`의 `devEngines.packageManager`를 pnpm으로 적는다.
 - 이미 다른 매니저의 lock 파일이 있는 프로젝트는 그 매니저를 따른다.
+- 웹 프로젝트에서 테스트를 구성할 때는 Vitest(단위)·Playwright(E2E)를 기본으로 쓰되, 이미 다른 도구가 설정된 프로젝트는 기존 도구를 따른다. 단순 정적 페이지·시안·프로토타입에는 테스트를 먼저 권하지 않으며, Playwright E2E는 여러 화면·흐름이 얽히는 앱에서만 도입한다.
 
 ## 개인 설정 (dotfiles)
 
