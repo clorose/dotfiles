@@ -90,7 +90,8 @@ def main() -> None:
         if m:
             reason = (
                 f"'{m.group(0)}'({kind}) 표현을 빼고 다시 답해라. "
-                "사과·과잉복종·다음 할 일 제안을 붙이지 말고 현재 실행 중인 작업 여부·시점·사실만 짧게 적어라. "
+                "사과·과잉복종·다음 할 일 제안을 붙이지 말고 사실만 짧게 적어라. "
+                "현재 실행 중인 작업 여부·시점은 사용자가 중단을 요구한 경우에만 적는다. "
                 "이 지적 자체는 언급하지 않는다."
             )
             print(json.dumps({"decision": "continue", "reason": reason}, ensure_ascii=False))
