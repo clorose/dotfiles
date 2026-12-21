@@ -29,12 +29,16 @@ BANNED = [
     (r"거짓말이\s*(돼|되|될|됩)", EXCUSE),
     (r"안\s*한\s*(걸|것을|거를|일을|짓을)\s*했다고", EXCUSE),
     (r"일부러(는)?\s*(((?![가-힣]*는\s)[가-힣]{1,6}\s*)?(건|게|거|것은|것이|거는)\s*)?(아니|아닌|아냐|아닙)", EXCUSE),
-    (r"확인[은을도]?\s*(아직\s*)?(안|못)\s*(했|해\s*봤|됐)[가-힣]*|확인하지\s*(못|않)[가-힣]*", UNCHECKED),
+    (r"확인[은을도]?\s*(아직\s*)?(안|못)\s*(했|해\s*봤|됐)[가-힣]*|확인하지\s*(못|않(?![고은]))[가-힣]*", UNCHECKED),
 ]
 q = re.sub(r"^\s*>.*$", " ", t, flags=re.M)
 q = re.sub(r"[\"“][^\"”\n]*[\"”]|['‘][^'’\n]*['’]", " ", q)
 for pattern, reason in BANNED:
     m = re.search(pattern, q)
     if m:
-        print(json.dumps({"decision": "block", "reason": reason.format(m.group(0))}, ensure_ascii=False))
+        # 어디가 걸렸는지 보이게 그 줄에서 앞뒤 40자를 함께 보여 준다.
+        before = q[:m.start()].split("\n")[-1][-40:].lstrip()
+        after = q[m.end():].split("\n")[0][:40].rstrip()
+        reason = f"{reason.format(m.group(0))}\n걸린 곳: {before}[{m.group(0)}]{after}"
+        print(json.dumps({"decision": "block", "reason": reason}, ensure_ascii=False))
         break
