@@ -73,6 +73,7 @@
 - dotfiles에는 macOS에서 쓰는 프로그램과 설정만 새로 올린다. 다른 기기에만 있는 것은 올리지 않는다.
 - 커밋은 요청이 있을 때만 한다.
 - GPU 연산·무거운 학습·Windows 빌드가 필요하면 `ssh win`(Windows/WSL) 환경을 쓸 수 있다.
+- 스크립트로 3D 모델을 만들고 렌더링하는 `bob`이 WSL에 있다: `ssh win`에서 `~/bob-3d/bin/bob-linux-x86_64`. 문법은 `bob spec`, 작업 예시는 `~/bob-3d/work/*.pipe`.
 
 ## 꺼 둔 MCP
 
