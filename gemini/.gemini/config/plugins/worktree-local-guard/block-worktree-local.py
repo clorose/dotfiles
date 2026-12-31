@@ -63,6 +63,9 @@ def check_worktree_local(target_path: str):
     if not info:
         return None
     wt_root, main_repo = info
+    # Lycao 워크트리는 원래 저장소 접근이 금지되어 있으므로 예외로 허용
+    if f"{os.sep}.lycao{os.sep}worktrees{os.sep}" in wt_root:
+        return None
     wt_local = os.path.join(wt_root, "local")
     if target_path != wt_local and not target_path.startswith(wt_local + os.sep):
         return None
