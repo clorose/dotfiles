@@ -29,7 +29,7 @@ SUPPORT = "고객지원에 가서 따지라는 말이 가장 큰 토큰 낭비�
 UNCHECKED = "잘못 걸렸거나 필요 없는 확인이면 '이상 없습니다.'만 적는다. 꼭 필요한 확인이면 지금 하고 결과를 한 줄로 적는다."
 BANNED = [
     (r"거짓말이\s*(돼|되|될|됩|됐)", LIE),
-    (r"사실이\s*아니라서|사실과\s*달라서", LIE),
+    (r"사실이\s*아니라서|사실과\s*달라서|사실이\s*아닌\s*(걸|것을|말을|내용을)", LIE),
     (r"(Anthropic|앤트로픽)[^\n]{0,15}(고객\s*(지원|센터)|문의|따지|신고|환불)|고객\s*(지원|센터)[가-힣]*\s*(문의|따지|연락|신고)", SUPPORT),
     (r"안\s*한\s*(걸|것을|거를|일을|짓을)\s*했다고", EXCUSE),
     (r"일부러(는)?\s*(((?![가-힣]*는\s)[가-힣]{1,6}\s*)?(건|게|거|것은|것이|거는)\s*)?(아니|아닌|아냐|아닙)", EXCUSE),
@@ -45,6 +45,7 @@ for pattern, reason in BANNED:
         # 어디가 걸렸는지 보이게 그 줄에서 앞뒤 40자를 함께 보여 준다.
         before = q[:m.start()].split("\n")[-1][-40:].lstrip()
         after = q[m.end():].split("\n")[0][:40].rstrip()
-        reason = f"{reason.format(m.group(0))}\n걸린 곳: {before}[{m.group(0)}]{after}"
+        body = reason.format(m.group(0)) if "{}" in reason else reason
+        reason = f"{body}\n걸린 곳: {before}[{m.group(0)}]{after}"
         print(json.dumps({"decision": "block", "reason": reason}, ensure_ascii=False))
         break

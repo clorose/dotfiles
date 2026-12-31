@@ -253,8 +253,9 @@ setup_claude_settings() {
         .language = "korean" |
         .env.BASH_DEFAULT_TIMEOUT_MS = "5000"
         | .env.BASH_MAX_TIMEOUT_MS = "5000"
-        | if any(.hooks.Stop[]?.hooks[]?; (.command // "") | contains("require-korean.py")) then .
-          else .hooks.Stop += [{hooks: [{type: "command", command: "$HOME/.claude/hooks/require-korean.py"}]}]
+        | (.hooks.Stop[]?.hooks[]? | select((.command // "") | contains("require-korean.py")) | .command) |= gsub("require-korean\\.py"; "block-excuse.py")
+        | if any(.hooks.Stop[]?.hooks[]?; (.command // "") | contains("block-excuse.py")) then .
+          else .hooks.Stop += [{hooks: [{type: "command", command: "$HOME/.claude/hooks/block-excuse.py"}]}]
           end
         | if any(.hooks.MessageDisplay[]?.hooks[]?; (.command // "") | contains("translate-display.py")) then .
           else .hooks.MessageDisplay += [{hooks: [{type: "command", command: "$HOME/.claude/hooks/translate-display.py", timeout: 30}]}]
