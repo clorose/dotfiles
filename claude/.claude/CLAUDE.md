@@ -37,9 +37,7 @@
 
 ## Git
 
-- main에 바로 커밋하지 않는다.
-- 커밋 메시지는 `~/.config/git/commit-template.txt` 형식(`<이모지> <Type>: <제목>`, 예: `✨ Feat: ...`)을 따른다.
-- 커밋·머지·푸시(CMP)를 시키면 머지하기 전에 원격 main을 받아 작업 브랜치에 합친다. 다른 세션이 먼저 올린 내용이 빠지지 않게 하기 위해서다.
+- 커밋은 `~/.config/git/commit-template.txt`를 따른다.
 
 ## Node 패키지 매니저
 
